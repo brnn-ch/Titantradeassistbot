@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusTrade — Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+    :root {
+        --bg-color: #0a0f1f; --panel-bg: #0d1426; --card-bg: #111a30; --input-bg: #161f33;
+        --border-color: #2a3550; --primary-blue: #2f6bff; --primary-glow: #4d82ff;
+        --accent-cyan: #38e1ff; --accent-green: #2bd67b; --accent-red: #ff5b6e; --accent-gold: #f3ba2f;
+        --text-main: #ffffff; --text-muted: #8a96b3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif;
+        background: radial-gradient(900px 500px at 12% 0%, rgba(47,107,255,0.10), transparent 55%), var(--bg-color);
+        color: var(--text-main); min-height: 100vh; display: flex; }
+
+    .sidebar { width: 230px; flex-shrink: 0; border-right: 1px solid var(--border-color);
+        padding: 24px 16px; display: flex; flex-direction: column; background: rgba(13,20,38,0.5); position: sticky; top:0; height:100vh; }
+    .side-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 24px; }
+    .side-brand svg { width: 32px; height: 32px; filter: drop-shadow(0 0 6px rgba(56,225,255,0.5)); }
+    .side-brand span { font-family: 'Caveat', cursive; font-size: 24px; font-weight: 700;
+        background: linear-gradient(90deg, #fff, var(--accent-cyan)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px;
+        color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 4px; cursor: pointer; transition: 0.2s; }
+    .nav-item:hover { background: rgba(255,255,255,0.04); color: #fff; }
+    .nav-item.active { background: linear-gradient(90deg, rgba(47,107,255,0.18), rgba(47,107,255,0.04)); color: #fff; border: 1px solid rgba(47,107,255,0.3); }
+    .nav-item .ico { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-spacer { flex: 1; }
+    .nav-profile { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color); }
+    .nav-profile .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-blue), var(--accent-cyan)); flex-shrink: 0; }
+    .nav-profile .who { font-size: 13px; flex: 1; min-width: 0; } .nav-profile .who small { color: var(--text-muted); display: block; }
+    .nav-profile .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .logout-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 6px; border-radius: 8px; display: flex; align-items: center; transition: 0.2s; flex-shrink: 0; }
+    .logout-btn:hover { color: var(--accent-red); background: rgba(255,91,110,0.1); }
+    .logout-btn svg { width: 18px; height: 18px; }
+
+    .main { flex: 1; padding: 24px 30px; overflow-y: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; gap: 16px; }
+    .topbar h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+    .tb-right { display: flex; align-items: center; gap: 12px; }
+    /* bildirimler butonu */
+    .notif-btn { position: relative; padding: 9px 16px 9px 14px; border-radius: 10px; border: 1px solid var(--border-color);
+        background: var(--card-bg); color: var(--text-muted); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+    .notif-btn:hover { border-color: var(--primary-glow); color: #fff; }
+    .notif-btn .badge { background: var(--accent-red); color: #fff; font-size: 11px; font-weight: 800; border-radius: 100px; padding: 1px 7px; }
+    /* plan göstergesi */
+    .plan-chip { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 14px; border-radius: 10px;
+        border: 1px solid var(--border-color); background: var(--card-bg); }
+    .plan-chip .pl { font-size: 12px; } .plan-chip .pl small { color: var(--text-muted); display: block; font-size: 11px; }
+    .plan-chip .pl b { font-size: 13px; }
+    .btn-upgrade { background: linear-gradient(90deg, var(--primary-blue), var(--primary-glow)); color: #fff; border: none;
+        padding: 8px 14px; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; box-shadow: 0 6px 16px -8px rgba(47,107,255,0.8); text-decoration: none; display: inline-block; }
+    .btn-upgrade:hover { transform: translateY(-2px); }
+
+    /* bildirim açılır panel */
+    .notif-wrap { position: relative; }
+    .notif-pop { position: absolute; top: calc(100% + 8px); right: 0; width: 320px; background: var(--card-bg);
+        border: 1px solid var(--border-color); border-radius: 14px; padding: 8px; z-index: 100; display: none;
+        box-shadow: 0 20px 50px -15px rgba(0,0,0,0.7); }
+    .notif-pop.open { display: block; animation: fade 0.2s ease; }
+    .notif-pop .np-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; }
+    .notif-pop .np-head b { font-size: 14px; } .notif-pop .np-head a { color: var(--primary-glow); font-size: 12px; text-decoration: none; cursor: pointer; }
+    .np-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; transition: 0.15s; cursor: pointer; }
+    .np-item:hover { background: rgba(255,255,255,0.04); }
+    .np-item .npi { width: 30px; height: 30px; border-radius: 8px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+    .np-item .npt { flex: 1; font-size: 13px; } .np-item .npt small { display:block; color: var(--text-muted); font-size: 11px; }
+
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stat-card { background: linear-gradient(160deg, var(--card-bg), var(--panel-bg)); border: 1px solid var(--border-color);
+        border-radius: 14px; padding: 18px 20px; transition: 0.2s; }
+    .stat-card:hover { transform: translateY(-3px); border-color: var(--primary-glow); }
+    .stat-card .label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .stat-card .value { font-size: 30px; font-weight: 800; margin-top: 6px; }
+    .stat-card .sub { font-size: 12px; color: var(--accent-green); font-weight: 700; margin-top: 2px; }
+
+    .chart-zone { display: grid; grid-template-columns: 1fr 240px; gap: 16px; margin-bottom: 22px; }
+    @media (max-width: 1000px){ .chart-zone { grid-template-columns: 1fr; } }
+    .chart-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px; }
+
+    .coin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .coin-tab { padding: 7px 16px; border-radius: 100px; border: 1px solid var(--border-color); background: var(--input-bg);
+        color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .coin-tab:hover { color: #fff; border-color: var(--primary-glow); }
+    .coin-tab.active { background: linear-gradient(90deg, var(--primary-blue), var(--primary-glow)); color: #fff; border-color: transparent; }
+    .coin-tab.add { color: var(--accent-cyan); }
+
+    .chart-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .chart-head .price-big { font-size: 26px; font-weight: 800; }
+    .chart-head .pair-name { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+    .chart-head .chg { font-size: 14px; font-weight: 700; margin-left: 8px; }
+    .chg.up { color: var(--accent-green); } .chg.down { color: var(--accent-red); }
+    .chart-head .signal-pill { padding: 8px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; }
+    .signal-pill.up { background: rgba(43,214,123,0.15); color: var(--accent-green); border: 1px solid rgba(43,214,123,0.3); }
+    .signal-pill.down { background: rgba(255,91,110,0.15); color: var(--accent-red); border: 1px solid rgba(255,91,110,0.3); }
+    .signal-pill.neutral { background: rgba(138,150,179,0.15); color: var(--text-muted); border: 1px solid var(--border-color); }
+
+    #chart { width: 100%; height: 280px; }
+
+    .chart-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; gap: 12px; }
+    .timeframes { display: flex; gap: 6px; }
+    .tf { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--input-bg);
+        color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .tf:hover { color: #fff; } .tf.active { background: var(--primary-blue); color: #fff; border-color: transparent; }
+    .indicators { display: flex; gap: 8px; }
+    .ind-toggle { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 8px;
+        border: 1px solid var(--border-color); background: var(--input-bg); font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; color: var(--text-muted); }
+    .ind-toggle .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-color); transition: 0.2s; }
+    .ind-toggle.on { color: #fff; border-color: rgba(47,107,255,0.4); }
+    .ind-toggle.on .dot { box-shadow: 0 0 6px currentColor; }
+    .ind-toggle[data-ind="rsi"].on .dot { background: var(--accent-gold); }
+    .ind-toggle[data-ind="ema"].on .dot { background: var(--accent-cyan); }
+    .ind-toggle[data-ind="sma"].on .dot { background: var(--accent-red); }
+
+    .side-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px; }
+    .side-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+    .status-line { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+    .status-line .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{ opacity: 1; } 50%{ opacity: 0.4; } }
+    .status-line b { color: #fff; font-weight: 700; }
+    .mini-stat { padding: 10px 0; border-top: 1px solid var(--border-color); font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between; }
+    .mini-stat b { color: #fff; }
+    .btn-pause { width: 100%; margin-top: 14px; padding: 11px; border-radius: 10px; border: 1px solid var(--border-color);
+        background: var(--input-bg); color: #fff; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s; }
+    .btn-pause:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+
+    .ind-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+    .ind-box { background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; text-align: center; }
+    .ind-box .k { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+    .ind-box .v { font-size: 16px; font-weight: 800; margin-top: 4px; }
+
+    .notif-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px; }
+    .notif-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .notif-head h3 { font-size: 15px; font-weight: 700; }
+    .notif-head a { color: var(--primary-glow); text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .notif-item { display: flex; align-items: center; gap: 14px; padding: 13px 8px; border-bottom: 1px solid var(--border-color); }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-item .nicon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+    .nicon.up { background: rgba(43,214,123,0.15); } .nicon.down { background: rgba(255,91,110,0.15); } .nicon.neutral { background: rgba(138,150,179,0.15); }
+    .notif-item .ntext { flex: 1; } .notif-item .ntext b { font-size: 14px; } .notif-item .ntext small { display: block; color: var(--text-muted); font-size: 12px; }
+    .notif-item .ntime { color: var(--text-muted); font-size: 12px; }
+
+    .disclaimer-bar { margin-top: 22px; padding: 12px 16px; font-size: 12px; color: var(--text-muted);
+        border: 1px solid var(--border-color); border-radius: 10px; background: rgba(22,31,51,0.4); text-align: center; }
+
+    /* bölüm yönetimi */
+    .view { display: none; } .view.active { display: block; animation: fade 0.35s ease; }
+    @keyframes fade { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+    .section-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .section-desc { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+
+    /* tablo */
+    .table-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 14px 18px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border-color); }
+    td { padding: 14px 18px; font-size: 14px; border-bottom: 1px solid var(--border-color); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .tag { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 100px; }
+    .tag.up { background: rgba(43,214,123,0.15); color: var(--accent-green); }
+    .tag.down { background: rgba(255,91,110,0.15); color: var(--accent-red); }
+    .tag.neutral { background: rgba(138,150,179,0.15); color: var(--text-muted); }
+    .switch { width: 38px; height: 22px; border-radius: 100px; background: var(--input-bg); border: 1px solid var(--border-color); position: relative; cursor: pointer; transition: 0.2s; }
+    .switch.on { background: var(--primary-blue); border-color: transparent; }
+    .switch::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:0.2s; }
+    .switch.on::after { left: 18px; }
+
+    /* kural kartları */
+    .rule-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .rule-card .rule-text b { font-size: 14px; } .rule-card .rule-text small { display: block; color: var(--text-muted); font-size: 12px; margin-top: 3px; }
+    .btn-add { background: linear-gradient(90deg, var(--primary-blue), var(--primary-glow)); color:#fff; border:none; padding:11px 20px; border-radius:10px; font-family: inherit; font-weight:700; font-size:14px; cursor:pointer; }
+
+    /* piyasa kartları */
+    .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 14px; }
+    .market-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; transition:0.2s; }
+    .market-card:hover { transform: translateY(-3px); border-color: var(--primary-glow); }
+    .market-card .mc-top { display:flex; justify-content:space-between; align-items:center; }
+    .market-card .mc-name { font-weight: 700; font-size: 15px; } .market-card .mc-price { font-size: 20px; font-weight: 800; margin: 10px 0 4px; }
+
+    /* modal (coin ekleme) */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(5,9,18,0.7); backdrop-filter: blur(4px);
+        display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal-overlay.open { display: flex; animation: fade 0.2s ease; }
+    .modal { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 18px;
+        padding: 26px; width: 380px; max-width: calc(100% - 40px); box-shadow: 0 30px 70px -20px rgba(0,0,0,0.8); }
+    .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
+    .modal input { width: 100%; padding: 13px 15px; background: var(--input-bg); border: 1px solid var(--border-color);
+        border-radius: 10px; color: #fff; font-size: 14px; font-family: inherit; margin-bottom: 8px; }
+    .modal input:focus { outline: none; border-color: var(--primary-glow); box-shadow: 0 0 0 3px rgba(47,107,255,0.18); }
+    .modal .hint { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-btn { padding: 11px 20px; border-radius: 10px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; border: none; transition: 0.2s; }
+    .modal-btn.cancel { background: var(--input-bg); color: var(--text-muted); border: 1px solid var(--border-color); }
+    .modal-btn.cancel:hover { color: #fff; }
+    .modal-btn.confirm { background: linear-gradient(90deg, var(--primary-blue), var(--primary-glow)); color: #fff; }
+    .modal-btn.confirm:hover { transform: translateY(-2px); }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="side-brand">
+        <svg viewBox="0 0 100 100" fill="none">
+            <polygon points="50,4 91,27 91,73 50,96 9,73 9,27" stroke="#38e1ff" stroke-width="3" stroke-dasharray="4 4" fill="rgba(56,225,255,0.06)"/>
+            <polyline points="24,64 40,50 52,58 74,32" stroke="#2f6bff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle cx="74" cy="32" r="6" fill="#2bd67b"/>
+        </svg>
+        <span>NexusTrade</span>
+    </div>
+    <a class="nav-item active" data-view="panel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg> Panel</a>
+    <a class="nav-item" data-view="watchlist"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M5 6h14M5 18h14" stroke-linecap="round"/></svg> Takip Listem</a>
+    <a class="nav-item" data-view="signals"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l4-4 4 4 6-7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="6" r="2" fill="currentColor"/></svg> Sinyaller</a>
+    <a class="nav-item" data-view="rules"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5" stroke-linecap="round" stroke-linejoin="round"/></svg> Kurallarım</a>
+    <a class="nav-item" data-view="market"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" stroke-linecap="round"/></svg> Piyasa</a>
+    <a class="nav-item" data-view="settings"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.5-2.3 1a7 7 0 00-1.7-1l-.3-2.5h-4l-.3 2.5a7 7 0 00-1.7 1l-2.3-1-2 3.5 2 1.5a7 7 0 000 2l-2 1.5 2 3.5 2.3-1a7 7 0 001.7 1l.3 2.5h4l.3-2.5a7 7 0 001.7-1l2.3 1 2-3.5-2-1.5a7 7 0 00.1-1z" stroke-linejoin="round"/></svg> Ayarlar</a>
+    <div class="nav-spacer"></div>
+    <div class="nav-profile">
+        <div class="avatar"></div>
+        <div class="who"><b>Baran</b><small>Ücretsiz plan</small></div>
+        <button class="logout-btn" id="logoutBtn" title="Çıkış yap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+    </div>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <h1 id="viewTitle">Hoş geldin, Baran 👋</h1>
+        <div class="tb-right">
+            <div class="notif-wrap">
+                <button class="notif-btn" id="notifBtn">Bildirimler <span class="badge">3</span></button>
+                <div class="notif-pop" id="notifPop">
+                    <div class="np-head"><b>Bildirimler</b><a class="goto" data-view="signals">Tümünü gör</a></div>
+                    <div class="np-item"><div class="npi" style="background:rgba(43,214,123,0.15)">🟢</div><div class="npt"><b>BTC/USDT — Yükseliş</b><small>EMA20 > SMA50 · 14:32</small></div></div>
+                    <div class="np-item"><div class="npi" style="background:rgba(255,91,110,0.15)">🔴</div><div class="npt"><b>SOL/USDT — Düşüş</b><small>RSI 42 · 13:48</small></div></div>
+                    <div class="np-item"><div class="npi" style="background:rgba(43,214,123,0.15)">🟢</div><div class="npt"><b>AVAX/USDT — Yükseliş</b><small>Hacim artışı · 13:20</small></div></div>
+                </div>
+            </div>
+            <div class="plan-chip">
+                <div class="pl"><small>Mevcut plan</small><b>Ücretsiz</b></div>
+                <a href="/#pricing" class="btn-upgrade" id="upgradeBtn">Yükselt</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ PANEL ============ -->
+    <section class="view active" id="view-panel">
+        <div class="stat-row">
+            <div class="stat-card"><div class="label">Takip edilen coin</div><div class="value">12</div><div class="sub">+2 bu hafta</div></div>
+            <div class="stat-card"><div class="label">Bugünkü bildirim</div><div class="value">8</div><div class="sub">3 yükseliş · 2 düşüş</div></div>
+            <div class="stat-card"><div class="label">Aktif sinyal</div><div class="value">3 🟢</div><div class="sub" style="color:var(--text-muted)">son 1 saatte</div></div>
+        </div>
+
+        <div class="chart-zone">
+            <div class="chart-card">
+                <div class="coin-tabs" id="coinTabs">
+                    <div class="coin-tab active" data-coin="BTC">● BTC</div>
+                    <div class="coin-tab" data-coin="ETH">ETH</div>
+                    <div class="coin-tab" data-coin="SOL">SOL</div>
+                    <div class="coin-tab" data-coin="AVAX">AVAX</div>
+                    <div class="coin-tab add">+ ekle</div>
+                </div>
+                <div class="chart-head">
+                    <div>
+                        <span class="pair-name" id="pairName">BTC / USDT</span><br>
+                        <span class="price-big" id="priceBig">$67,420</span>
+                        <span class="chg up" id="chgVal">▲ +2.41%</span>
+                    </div>
+                    <div class="signal-pill up" id="signalPill">🟢 YÜKSELİŞ</div>
+                </div>
+                <div id="chart"></div>
+                <div class="chart-controls">
+                    <div class="timeframes">
+                        <div class="tf">1s</div><div class="tf">4s</div><div class="tf active">1g</div><div class="tf">1h</div><div class="tf">1ay</div>
+                    </div>
+                    <div class="indicators">
+                        <div class="ind-toggle on" data-ind="rsi"><span class="dot"></span> RSI</div>
+                        <div class="ind-toggle on" data-ind="ema"><span class="dot"></span> EMA</div>
+                        <div class="ind-toggle" data-ind="sma"><span class="dot"></span> SMA</div>
+                    </div>
+                </div>
+                <div class="ind-summary">
+                    <div class="ind-box"><div class="k">RSI</div><div class="v" style="color:var(--accent-gold)">58</div></div>
+                    <div class="ind-box"><div class="k">EMA20</div><div class="v" style="color:var(--accent-cyan)">> SMA50</div></div>
+                    <div class="ind-box"><div class="k">Trend</div><div class="v" style="color:var(--accent-green)">Yükseliş</div></div>
+                    <div class="ind-box"><div class="k">Hacim</div><div class="v">Yüksek</div></div>
+                </div>
+            </div>
+            <div>
+                <div class="side-card" style="margin-bottom:16px;">
+                    <h3>İzleme Durumu</h3>
+                    <div class="status-line"><span class="live-dot"></span> <b>Aktif izliyor</b></div>
+                    <div class="mini-stat"><span>Son tarama</span><b>2 dk önce</b></div>
+                    <div class="mini-stat"><span>Taranan coin</span><b>12</b></div>
+                    <div class="mini-stat"><span>Tarama aralığı</span><b>30 dk</b></div>
+                    <button class="btn-pause">⏸ İzlemeyi duraklat</button>
+                </div>
+                <div class="side-card">
+                    <h3>Bot Notu</h3>
+                    <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">BTC için EMA20, SMA50'nin üzerine çıktı ve RSI aşırı alımda değil — bu yükseliş sinyali olarak değerlendirildi.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="notif-card">
+            <div class="notif-head"><h3>Son bildirimler</h3><a data-view="signals" class="goto">Tümünü gör →</a></div>
+            <div class="notif-item"><div class="nicon up">🟢</div><div class="ntext"><b>BTC/USDT — Yükseliş sinyali</b><small>EMA20 > SMA50, RSI 58</small></div><div class="ntime">14:32</div></div>
+            <div class="notif-item"><div class="nicon neutral">⚪</div><div class="ntext"><b>ETH/USDT — Nötr</b><small>Belirgin trend yok</small></div><div class="ntime">14:05</div></div>
+            <div class="notif-item"><div class="nicon down">🔴</div><div class="ntext"><b>SOL/USDT — Düşüş sinyali</b><small>EMA20 < SMA50, RSI 42</small></div><div class="ntime">13:48</div></div>
+            <div class="notif-item"><div class="nicon up">🟢</div><div class="ntext"><b>AVAX/USDT — Yükseliş sinyali</b><small>Hacim artışı + trend dönüşü</small></div><div class="ntime">13:20</div></div>
+        </div>
+
+        <div class="disclaimer-bar">
+            NexusTrade bilgilendirme amaçlıdır; alım-satım yapmaz, yatırım tavsiyesi sunmaz. Tüm kararlar kullanıcıya aittir.
+        </div>
+    </section>
+
+    <!-- ============ TAKİP LİSTEM ============ -->
+    <section class="view" id="view-watchlist">
+        <div class="section-title">Takip Listem</div>
+        <div class="section-desc">İzlediğin coinler. Her biri için bildirim alıp almayacağını buradan yönet.</div>
+        <div class="table-card">
+            <table>
+                <thead><tr><th>Coin</th><th>Fiyat</th><th>24s</th><th>Son sinyal</th><th>Bildirim</th></tr></thead>
+                <tbody>
+                    <tr><td><b>BTC</b>/USDT</td><td>$67,420</td><td style="color:var(--accent-green)">+2.41%</td><td><span class="tag up">Yükseliş</span></td><td><div class="switch on"></div></td></tr>
+                    <tr><td><b>ETH</b>/USDT</td><td>$3,180</td><td style="color:var(--accent-green)">+1.08%</td><td><span class="tag neutral">Nötr</span></td><td><div class="switch on"></div></td></tr>
+                    <tr><td><b>SOL</b>/USDT</td><td>$152.6</td><td style="color:var(--accent-red)">-0.74%</td><td><span class="tag down">Düşüş</span></td><td><div class="switch on"></div></td></tr>
+                    <tr><td><b>AVAX</b>/USDT</td><td>$38.20</td><td style="color:var(--accent-green)">+3.15%</td><td><span class="tag up">Yükseliş</span></td><td><div class="switch"></div></td></tr>
+                    <tr><td><b>XRP</b>/USDT</td><td>$0.62</td><td style="color:var(--accent-red)">-1.20%</td><td><span class="tag neutral">Nötr</span></td><td><div class="switch on"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <button class="btn-add" style="margin-top:16px;">+ Yeni coin ekle</button>
+    </section>
+
+    <!-- ============ SİNYALLER ============ -->
+    <section class="view" id="view-signals">
+        <div class="section-title">Sinyaller</div>
+        <div class="section-desc">Botun ürettiği tüm bildirimlerin geçmişi.</div>
+        <div class="table-card">
+            <table>
+                <thead><tr><th>Zaman</th><th>Coin</th><th>Sinyal</th><th>Gerekçe</th></tr></thead>
+                <tbody>
+                    <tr><td>14:32</td><td><b>BTC</b>/USDT</td><td><span class="tag up">Yükseliş</span></td><td style="color:var(--text-muted)">EMA20 > SMA50, RSI 58</td></tr>
+                    <tr><td>14:05</td><td><b>ETH</b>/USDT</td><td><span class="tag neutral">Nötr</span></td><td style="color:var(--text-muted)">Belirgin trend yok</td></tr>
+                    <tr><td>13:48</td><td><b>SOL</b>/USDT</td><td><span class="tag down">Düşüş</span></td><td style="color:var(--text-muted)">EMA20 < SMA50, RSI 42</td></tr>
+                    <tr><td>13:20</td><td><b>AVAX</b>/USDT</td><td><span class="tag up">Yükseliş</span></td><td style="color:var(--text-muted)">Hacim artışı + trend dönüşü</td></tr>
+                    <tr><td>12:55</td><td><b>BTC</b>/USDT</td><td><span class="tag neutral">Nötr</span></td><td style="color:var(--text-muted)">Yatay seyir</td></tr>
+                    <tr><td>11:30</td><td><b>XRP</b>/USDT</td><td><span class="tag down">Düşüş</span></td><td style="color:var(--text-muted)">RSI 72, aşırı alım sonrası</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ============ KURALLARIM ============ -->
+    <section class="view" id="view-rules">
+        <div class="section-title">Kurallarım</div>
+        <div class="section-desc">Hangi durumda bildirim alacağını belirle. Sadece senin için önemli olanları haber veririz.</div>
+        <div class="rule-card"><div class="rule-text"><b>RSI 30'un altına düşerse</b><small>Tüm takip edilen coinler · olası dip uyarısı</small></div><div class="switch on"></div></div>
+        <div class="rule-card"><div class="rule-text"><b>EMA20, SMA50'yi yukarı keserse</b><small>BTC, ETH · trend dönüşü</small></div><div class="switch on"></div></div>
+        <div class="rule-card"><div class="rule-text"><b>24 saatte %5'ten fazla hareket</b><small>Tüm coinler · ani hareket uyarısı</small></div><div class="switch on"></div></div>
+        <div class="rule-card"><div class="rule-text"><b>Hacim ortalamanın 2 katına çıkarsa</b><small>SOL, AVAX · hacim patlaması</small></div><div class="switch"></div></div>
+        <button class="btn-add" style="margin-top:8px;">+ Yeni kural oluştur</button>
+    </section>
+
+    <!-- ============ PİYASA ============ -->
+    <section class="view" id="view-market">
+        <div class="section-title">Piyasa</div>
+        <div class="section-desc">Genel piyasa görünümü. Takip listene eklemek için bir coine tıkla.</div>
+        <div class="market-grid">
+            <div class="market-card"><div class="mc-top"><span class="mc-name">BTC</span><span class="tag up">+2.41%</span></div><div class="mc-price">$67,420</div><small style="color:var(--text-muted)">Hacim: $28.4B</small></div>
+            <div class="market-card"><div class="mc-top"><span class="mc-name">ETH</span><span class="tag up">+1.08%</span></div><div class="mc-price">$3,180</div><small style="color:var(--text-muted)">Hacim: $12.1B</small></div>
+            <div class="market-card"><div class="mc-top"><span class="mc-name">SOL</span><span class="tag down">-0.74%</span></div><div class="mc-price">$152.6</div><small style="color:var(--text-muted)">Hacim: $3.8B</small></div>
+            <div class="market-card"><div class="mc-top"><span class="mc-name">AVAX</span><span class="tag up">+3.15%</span></div><div class="mc-price">$38.20</div><small style="color:var(--text-muted)">Hacim: $1.2B</small></div>
+            <div class="market-card"><div class="mc-top"><span class="mc-name">XRP</span><span class="tag down">-1.20%</span></div><div class="mc-price">$0.62</div><small style="color:var(--text-muted)">Hacim: $2.1B</small></div>
+            <div class="market-card"><div class="mc-top"><span class="mc-name">DOGE</span><span class="tag up">+5.60%</span></div><div class="mc-price">$0.14</div><small style="color:var(--text-muted)">Hacim: $1.9B</small></div>
+        </div>
+    </section>
+
+    <!-- ============ AYARLAR ============ -->
+    <section class="view" id="view-settings">
+        <div class="section-title">Ayarlar</div>
+        <div class="section-desc">Hesap ve bildirim tercihlerin.</div>
+        <div class="side-card" style="margin-bottom:14px;">
+            <h3>Bildirim Kanalları</h3>
+            <div class="mini-stat" style="border-top:none;"><span>E-posta bildirimleri</span><div class="switch on"></div></div>
+            <div class="mini-stat"><span>Telegram bildirimleri</span><div class="switch on"></div></div>
+            <div class="mini-stat"><span>Tarayıcı bildirimleri</span><div class="switch"></div></div>
+        </div>
+        <div class="side-card">
+            <h3>Hesap</h3>
+            <div class="mini-stat" style="border-top:none;"><span>E-posta</span><b>baran@ornek.com</b></div>
+            <div class="mini-stat"><span>Plan</span><b>Ücretsiz</b></div>
+            <div class="mini-stat"><span>Tarama aralığı</span><b>30 dk</b></div>
+        </div>
+    </section>
+</main>
+
+<!-- Coin ekleme modalı -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal">
+        <h3>Yeni coin ekle</h3>
+        <p>Takip listene eklemek istediğin coini yaz.</p>
+        <input type="text" id="coinInput" placeholder="Örn. AVAX" autocomplete="off">
+        <div class="hint">USDT paritesi otomatik eklenir (AVAX → AVAX/USDT).</div>
+        <div class="modal-actions">
+            <button class="modal-btn cancel" id="modalCancel">İptal</button>
+            <button class="modal-btn confirm" id="modalConfirm">Ekle</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---- bölüm geçişi ----
+    const titles = { panel:'Hoş geldin, Baran 👋', watchlist:'Takip Listem', signals:'Sinyaller', rules:'Kurallarım', market:'Piyasa', settings:'Ayarlar' };
+    function switchView(v){
+        document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+        document.getElementById('view-'+v).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view===v));
+        document.getElementById('viewTitle').textContent = titles[v];
+        if(v==='panel' && chart){ chart.timeScale().fitContent(); chart.applyOptions({ width: document.getElementById('chart').clientWidth }); }
+    }
+    document.querySelectorAll('[data-view]').forEach(el=>{
+        el.addEventListener('click', ()=> { switchView(el.dataset.view); const p=document.getElementById('notifPop'); if(p) p.classList.remove('open'); });
+    });
+
+    // çıkış düğmesi (gerçek çıkış mantığı backend entegrasyonunda bağlanacak)
+    const logoutBtn = document.getElementById('logoutBtn');
+    if(logoutBtn){ logoutBtn.addEventListener('click', ()=>{
+        if(confirm('Çıkış yapmak istediğine emin misin?')){ window.location.href = '/login'; }
+    }); }
+
+    // yükselt -> landing fiyatlandırma bölümü (canlıda /#pricing, yerelde zararsız)
+    const upgradeBtn = document.getElementById('upgradeBtn');
+    if(upgradeBtn){ upgradeBtn.addEventListener('click', (e)=>{
+        e.preventDefault();
+        if(location.protocol === 'file:'){ alert('Fiyatlandırma sayfası canlı sitede açılır (/#pricing).'); }
+        else { window.location.href = '/#pricing'; }
+    }); }
+
+    // bildirim paneli aç/kapa
+    const notifBtn = document.getElementById('notifBtn');
+    const notifPop = document.getElementById('notifPop');
+    notifBtn.addEventListener('click', (e)=>{ e.stopPropagation(); notifPop.classList.toggle('open'); });
+    document.addEventListener('click', (e)=>{ if(!notifPop.contains(e.target) && e.target!==notifBtn) notifPop.classList.remove('open'); });
+    // switch toggle'ları (tüm sayfada)
+    document.querySelectorAll('.switch').forEach(sw=> sw.addEventListener('click', ()=> sw.classList.toggle('on')));
+
+    // ---- grafik ----
+    function seedData(seed, base){
+        const data=[]; let price=base; let t=Math.floor(Date.now()/1000)-90*86400; let s=seed;
+        const rand=()=>{ s=(s*9301+49297)%233280; return s/233280; };
+        for(let i=0;i<90;i++){ const open=price; const change=(rand()-0.48)*base*0.04; const close=Math.max(base*0.5, open+change);
+            const high=Math.max(open,close)+rand()*base*0.015; const low=Math.min(open,close)-rand()*base*0.015;
+            data.push({time:t,open,high,low,close}); price=close; t+=86400; } return data;
+    }
+    function emaData(c,p){ const k=2/(p+1); let e=c[0].close; const o=[]; c.forEach((x,i)=>{ e=i===0?x.close:x.close*k+e*(1-k); o.push({time:x.time,value:e}); }); return o; }
+    function smaData(c,p){ const o=[]; for(let i=0;i<c.length;i++){ if(i<p-1)continue; let s=0; for(let j=0;j<p;j++)s+=c[i-j].close; o.push({time:c[i].time,value:s/p}); } return o; }
+    function rsiData(c,p){ const o=[]; let g=0,l=0; for(let i=1;i<c.length;i++){ const d=c[i].close-c[i-1].close; const gg=Math.max(d,0),ll=Math.max(-d,0);
+        if(i<=p){ g+=gg; l+=ll; if(i===p){ const rs=g/(l||1); o.push({time:c[i].time,value:100-100/(1+rs)});} }
+        else { g=(g*(p-1)+gg)/p; l=(l*(p-1)+ll)/p; const rs=g/(l||1); o.push({time:c[i].time,value:100-100/(1+rs)});} } return o; }
+
+    const coins = {
+        BTC:{seed:11,base:67420,pair:'BTC / USDT',price:'$67,420',chg:'▲ +2.41%',up:true,signal:'up'},
+        ETH:{seed:27,base:3180,pair:'ETH / USDT',price:'$3,180',chg:'▲ +1.08%',up:true,signal:'neutral'},
+        SOL:{seed:43,base:152.6,pair:'SOL / USDT',price:'$152.6',chg:'▼ -0.74%',up:false,signal:'down'},
+        AVAX:{seed:59,base:38.2,pair:'AVAX / USDT',price:'$38.20',chg:'▲ +3.15%',up:true,signal:'up'},
+    };
+    let chart, candleSeries, emaSeries, smaSeries, rsiSeries;
+    const indState={rsi:true,ema:true,sma:false};
+
+    function buildChart(){
+        const el=document.getElementById('chart');
+        chart=LightweightCharts.createChart(el,{ width:el.clientWidth, height:280,
+            layout:{background:{color:'transparent'},textColor:'#8a96b3',fontFamily:'Plus Jakarta Sans'},
+            grid:{vertLines:{color:'rgba(42,53,80,0.4)'},horzLines:{color:'rgba(42,53,80,0.4)'}},
+            rightPriceScale:{borderColor:'#2a3550'}, timeScale:{borderColor:'#2a3550'},
+            crosshair:{mode:LightweightCharts.CrosshairMode.Normal} });
+        candleSeries=chart.addCandlestickSeries({upColor:'#2bd67b',downColor:'#ff5b6e',borderVisible:false,wickUpColor:'#2bd67b',wickDownColor:'#ff5b6e'});
+        emaSeries=chart.addLineSeries({color:'#38e1ff',lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+        smaSeries=chart.addLineSeries({color:'#ff5b6e',lineWidth:2,priceLineVisible:false,lastValueVisible:false});
+        rsiSeries=chart.addLineSeries({color:'#f3ba2f',lineWidth:1,priceLineVisible:false,lastValueVisible:false,priceScaleId:'rsi'});
+        chart.priceScale('rsi').applyOptions({scaleMargins:{top:0.85,bottom:0},borderVisible:false});
+        loadCoin('BTC');
+        window.addEventListener('resize',()=> chart.applyOptions({width:el.clientWidth}));
+    }
+    function loadCoin(sym){
+        let c = coins[sym];
+        if(!c){ // yeni eklenen, tanımsız coin için varsayılan
+            c = { seed: sym.length*7+13, base: 100, pair: sym+' / USDT', price:'—', chg:'', up:true, signal:'neutral' };
+        }
+        const candles=seedData(c.seed,c.base);
+        candleSeries.setData(candles); emaSeries.setData(emaData(candles,20)); smaSeries.setData(smaData(candles,50)); rsiSeries.setData(rsiData(candles,14));
+        applyIndicators(); chart.timeScale().fitContent();
+        document.getElementById('pairName').textContent=c.pair;
+        document.getElementById('priceBig').textContent=c.price;
+        const chg=document.getElementById('chgVal'); chg.textContent=c.chg; chg.className='chg '+(c.up?'up':'down');
+        const pill=document.getElementById('signalPill');
+        const map={up:['signal-pill up','🟢 YÜKSELİŞ'],down:['signal-pill down','🔴 DÜŞÜŞ'],neutral:['signal-pill neutral','⚪ NÖTR']};
+        pill.className=map[c.signal][0]; pill.textContent=map[c.signal][1];
+    }
+    function applyIndicators(){ emaSeries.applyOptions({visible:indState.ema}); smaSeries.applyOptions({visible:indState.sma}); rsiSeries.applyOptions({visible:indState.rsi}); }
+
+    document.getElementById('coinTabs').addEventListener('click',(e)=>{
+        const tab=e.target.closest('.coin-tab'); if(!tab||tab.classList.contains('add'))return;
+        document.querySelectorAll('.coin-tab').forEach(t=>{ t.classList.remove('active'); if(t.dataset.coin) t.textContent=t.dataset.coin; });
+        tab.classList.add('active'); tab.textContent='● '+tab.dataset.coin; loadCoin(tab.dataset.coin);
+    });
+    document.querySelectorAll('.ind-toggle').forEach(btn=>{
+        btn.addEventListener('click',()=>{ const i=btn.dataset.ind; indState[i]=!indState[i]; btn.classList.toggle('on',indState[i]); applyIndicators(); });
+    });
+    document.querySelectorAll('.tf').forEach(t=>{ t.addEventListener('click',()=>{ document.querySelectorAll('.tf').forEach(x=>x.classList.remove('active')); t.classList.add('active'); }); });
+
+    // ---- coin ekleme modalı ----
+    const addModal = document.getElementById('addModal');
+    const coinInput = document.getElementById('coinInput');
+    function openAddModal(){ addModal.classList.add('open'); setTimeout(()=>coinInput.focus(), 50); }
+    function closeAddModal(){ addModal.classList.remove('open'); coinInput.value=''; }
+    // "+ ekle" hapı ve "+ yeni coin ekle" butonu modalı açar
+    document.querySelectorAll('.coin-tab.add, .btn-add').forEach(el=>{
+        // sadece coin ekleme butonları; kural ekleme butonu için metne bak
+        if(el.textContent.includes('kural')) return;
+        el.addEventListener('click', openAddModal);
+    });
+    document.getElementById('modalCancel').addEventListener('click', closeAddModal);
+    addModal.addEventListener('click', (e)=>{ if(e.target===addModal) closeAddModal(); });
+    document.getElementById('modalConfirm').addEventListener('click', ()=>{
+        let v = coinInput.value.trim().toUpperCase();
+        if(!v){ coinInput.focus(); return; }
+        if(!v.includes('/')) v = v + '/USDT';
+        // tasarım aşaması: yeni sekme ekle (gerçek kayıt backend entegrasyonunda /api/watchlist'e gider)
+        const sym = v.split('/')[0];
+        const tabs = document.getElementById('coinTabs');
+        const addBtn = tabs.querySelector('.coin-tab.add');
+        const exists = [...tabs.querySelectorAll('.coin-tab[data-coin]')].some(t=>t.dataset.coin===sym);
+        if(!exists){
+            const tab = document.createElement('div');
+            tab.className = 'coin-tab'; tab.dataset.coin = sym; tab.textContent = sym;
+            tabs.insertBefore(tab, addBtn);
+        }
+        closeAddModal();
+    });
+    coinInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') document.getElementById('modalConfirm').click(); });
+
+    buildChart();
+</script>
+</body>
+</html>

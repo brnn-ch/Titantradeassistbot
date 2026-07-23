@@ -1,0 +1,45 @@
+# Controls what `gcloud run deploy --source` uploads to Cloud Build.
+# (Image contents are further filtered by .dockerignore.)
+
+# Secrets — never upload
+.env
+*.env
+!.env.example
+service-account.json
+*.p8
+
+# Local virtualenv (huge) and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Tests not needed at runtime
+tests/
+conftest.py
+
+# Firebase / frontend tooling artifacts
+.firebase/
+firebase-debug.log
+node_modules/
+
+# Docusaurus dökümantasyon sitesi (ayrı deploy edilir; backend imajına girmez)
+docs-site/
+titantrade-docs/
+
+# VCS / editor / docs / Claude
+.git/
+.gitignore
+.idea/
+.vscode/
+.claude/
+README.md
+NexusTrade_Auth_Plan_1.md

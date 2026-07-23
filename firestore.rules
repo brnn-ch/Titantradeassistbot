@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// TitanTrade Firestore güvenlik kuralları.
+//
+// MİMARİ NOTU: Frontend hiçbir koleksiyona DOĞRUDAN erişmez; tüm okuma/yazma
+// FastAPI backend'i üzerinden yapılır. Backend, Cloud Run servis hesabıyla
+// (Application Default Credentials / Admin SDK) bağlanır ve bu kurallar Admin
+// SDK için GEÇERSİZDİR (her zaman tam yetkilidir). Dolayısıyla istemci SDK'sıyla
+// gelen her isteği reddetmek güvenlidir ve kişisel veriyi (biletler dahil) korur.
+//
+// Bilet verisi gizlilik açısından hassastır (users/{email}, tickets/**,
+// notifications/**, telegram_links/**). İstemciye kapalı tutmak, yalnızca
+// backend'in erişmesini garanti eder.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Tüm istemci (web/mobil SDK) erişimini reddet. Backend Admin SDK etkilenmez.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

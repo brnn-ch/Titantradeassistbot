@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusTrade — Piyasayı senin için izler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg-color: #0a0f1f; --panel-bg: #0d1426; --card-bg: #111a30; --input-bg: #161f33;
+        --border-color: #2a3550; --primary-blue: #2f6bff; --primary-glow: #4d82ff;
+        --accent-cyan: #38e1ff; --accent-green: #2bd67b; --accent-red: #ff5b6e; --accent-gold: #f3ba2f;
+        --text-main: #ffffff; --text-muted: #8a96b3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background:
+            radial-gradient(1000px 600px at 15% 5%, rgba(47,107,255,0.14), transparent 55%),
+            radial-gradient(800px 600px at 90% 60%, rgba(56,225,255,0.08), transparent 55%),
+            var(--bg-color);
+        color: var(--text-main); line-height: 1.6; overflow-x: hidden;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between;
+        padding: 16px 24px; background: rgba(10,15,31,0.7); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-brand svg { width: 34px; height: 34px; filter: drop-shadow(0 0 6px rgba(56,225,255,0.5)); }
+    .nav-brand span { font-family: 'Caveat', cursive; font-size: 26px; font-weight: 700;
+        background: linear-gradient(90deg, #fff, var(--accent-cyan)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta { background: linear-gradient(90deg, var(--primary-blue), var(--primary-glow)); color: #fff !important;
+        padding: 9px 20px; border-radius: 8px; font-weight: 700 !important; box-shadow: 0 6px 18px -8px rgba(47,107,255,0.8); }
+    @media (max-width: 720px){ .nav-links a:not(.nav-cta){ display:none; } }
+
+    .hero { text-align: center; padding: 90px 0 40px; }
+    .hero .badge { display: inline-block; padding: 6px 14px; border: 1px solid var(--border-color);
+        border-radius: 100px; font-size: 13px; color: var(--accent-cyan); margin-bottom: 26px; background: rgba(56,225,255,0.05); }
+    .hero h1 { font-size: clamp(38px, 6vw, 64px); font-weight: 800; line-height: 1.08; letter-spacing: -1.5px; }
+    .hero h1 .accent { font-family: 'Caveat', cursive; font-weight: 700; font-size: 1.15em;
+        background: linear-gradient(90deg, var(--accent-cyan), var(--primary-glow)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 19px; color: var(--text-muted); max-width: 580px; margin: 22px auto 34px; }
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: linear-gradient(90deg, var(--primary-blue), var(--primary-glow)); color: #fff;
+        padding: 15px 30px; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer;
+        text-decoration: none; box-shadow: 0 10px 28px -10px rgba(47,107,255,0.9); transition: transform 0.2s; }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-secondary { background: rgba(255,255,255,0.04); color: #fff; padding: 15px 30px; border: 1px solid var(--border-color);
+        border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; transition: 0.2s; }
+    .btn-secondary:hover { border-color: var(--primary-glow); }
+
+    .hero-chart { margin: 56px auto 0; max-width: 900px; height: 320px; border-radius: 18px;
+        border: 1px solid var(--border-color); overflow: hidden; position: relative;
+        background:
+            linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 10% 100%,
+            linear-gradient(0deg, rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 100% 20%,
+            linear-gradient(180deg, rgba(47,107,255,0.06), transparent 60%), var(--panel-bg); }
+    .hero-chart svg { width: 100%; height: 100%; display: block; }
+    .wave-path { fill: none; stroke: var(--accent-cyan); stroke-width: 3; stroke-dasharray: 8 9; stroke-linecap: round;
+        filter: drop-shadow(0 0 6px rgba(56,225,255,0.6)); animation: dash 6s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -340; } }
+    .area-fill { fill: url(#areaGrad); opacity: 0.5; }
+    .candle { transform-origin: bottom; animation: grow 0.8s ease both; }
+    .candle:nth-child(odd){ animation-delay: .15s; } .candle:nth-child(even){ animation-delay: .35s; }
+    @keyframes grow { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+    .float-stat { position: absolute; background: rgba(13,20,38,0.92); border: 1px solid var(--border-color);
+        border-radius: 12px; padding: 10px 14px; backdrop-filter: blur(6px); animation: bob 4s ease-in-out infinite; }
+    .float-stat .p { font-size: 11px; color: var(--text-muted); } .float-stat .v { font-size: 16px; font-weight: 700; }
+    .float-stat .c { font-size: 12px; font-weight: 700; color: var(--accent-green); }
+    @keyframes bob { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-8px);} }
+
+    .logo-strip { text-align: center; padding: 50px 0 20px; }
+    .logo-strip p { color: var(--text-muted); font-size: 13px; margin-bottom: 22px; }
+    .logo-strip .logos { display: flex; justify-content: center; gap: 38px; flex-wrap: wrap; opacity: 0.55; }
+    .logo-strip .logo-item { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; color: #c9d2e8; }
+    .logo-strip .logo-item svg { width: 22px; height: 22px; }
+
+    section { padding: 70px 0; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 50px; }
+    .section-head .eyebrow { color: var(--accent-cyan); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .section-head h2 { font-size: clamp(28px, 4vw, 42px); font-weight: 800; letter-spacing: -1px; margin: 12px 0; }
+    .section-head p { color: var(--text-muted); font-size: 17px; }
+
+    .feature-row { display: flex; align-items: center; gap: 50px; margin-bottom: 70px; }
+    .feature-row.reverse { flex-direction: row-reverse; }
+    .feature-text { flex: 1; }
+    .feature-text .eyebrow { color: var(--accent-cyan); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .feature-text h3 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; margin: 12px 0 14px; }
+    .feature-text p { color: var(--text-muted); font-size: 16px; margin-bottom: 18px; }
+    .feature-text a { color: var(--primary-glow); text-decoration: none; font-weight: 600; }
+    .feature-text a:hover { text-decoration: underline; }
+    .feature-visual { flex: 1; height: 280px; border-radius: 16px; border: 1px solid var(--border-color);
+        background: linear-gradient(160deg, var(--card-bg), var(--panel-bg)); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+    @media (max-width: 800px){ .feature-row, .feature-row.reverse { flex-direction: column; } .feature-visual{ width: 100%; } }
+
+    .signal-demo { width: 80%; }
+    .signal-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; margin-bottom: 10px;
+        background: rgba(22,31,51,0.7); border: 1px solid var(--border-color); border-radius: 10px; animation: slideIn 0.6s ease both; }
+    .signal-item:nth-child(2){ animation-delay: .2s; } .signal-item:nth-child(3){ animation-delay: .4s; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(-12px);} to { opacity:1; transform: translateX(0);} }
+    .signal-item .coin { font-weight: 700; font-size: 14px; }
+    .tag { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 100px; }
+    .tag.up { background: rgba(43,214,123,0.15); color: var(--accent-green); }
+    .tag.down { background: rgba(255,91,110,0.15); color: var(--accent-red); }
+    .tag.neutral { background: rgba(138,150,179,0.15); color: var(--text-muted); }
+    .code-demo { width: 84%; background: #0a1020; border: 1px solid var(--border-color); border-radius: 12px; padding: 18px; font-family: monospace; font-size: 13px; line-height: 1.7; }
+    .code-demo .k { color: var(--accent-cyan); } .code-demo .s { color: var(--accent-green); } .code-demo .c { color: var(--text-muted); }
+
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    @media (max-width: 800px){ .pricing-grid { grid-template-columns: 1fr; } }
+    .price-card { background: linear-gradient(160deg, var(--card-bg), var(--panel-bg)); border: 1px solid var(--border-color);
+        border-radius: 16px; padding: 32px 26px; transition: transform 0.25s, border-color 0.25s; }
+    .price-card:hover { transform: translateY(-6px); border-color: var(--primary-glow); }
+    .price-card.featured { border-color: var(--primary-glow); box-shadow: 0 0 0 1px var(--primary-glow), 0 18px 50px -20px rgba(47,107,255,0.6); position: relative; }
+    .price-card.featured::before { content: "EN POPÜLER"; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-glow)); color: #fff; font-size: 11px; font-weight: 700;
+        padding: 5px 14px; border-radius: 100px; letter-spacing: 0.5px; }
+    .price-card .tier { font-size: 15px; font-weight: 700; color: var(--text-muted); }
+    .price-card .price { font-size: 42px; font-weight: 800; margin: 14px 0 4px; }
+    .price-card .price span { font-size: 15px; color: var(--text-muted); font-weight: 500; }
+    .price-card ul { list-style: none; margin: 22px 0; }
+    .price-card li { padding: 8px 0; color: var(--text-muted); font-size: 14px; display: flex; align-items: center; gap: 10px; }
+    .price-card li::before { content: "✓"; color: var(--accent-green); font-weight: 800; }
+    .price-card .btn-card { display: block; text-align: center; padding: 13px; border-radius: 10px; text-decoration: none; font-weight: 700; transition: 0.2s; }
+    .price-card .btn-card.solid { background: linear-gradient(90deg, var(--primary-blue), var(--primary-glow)); color: #fff; }
+    .price-card .btn-card.ghost { background: rgba(255,255,255,0.04); color: #fff; border: 1px solid var(--border-color); }
+    .price-card .btn-card:hover { transform: translateY(-2px); }
+
+    .cta-box { text-align: center; background: linear-gradient(160deg, rgba(47,107,255,0.12), rgba(56,225,255,0.05));
+        border: 1px solid var(--border-color); border-radius: 24px; padding: 60px 30px; margin: 40px 0; }
+    .cta-box h2 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -1px; margin-bottom: 14px; }
+    .cta-box p { color: var(--text-muted); font-size: 17px; margin-bottom: 30px; }
+
+    .disclaimer { text-align: center; max-width: 760px; margin: 0 auto; padding: 20px 24px;
+        font-size: 13px; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: 12px; background: rgba(22,31,51,0.4); }
+    .disclaimer strong { color: #c9d2e8; }
+
+    footer { border-top: 1px solid var(--border-color); padding: 40px 0; margin-top: 40px; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .footer-inner .brand { font-family: 'Caveat', cursive; font-size: 24px; font-weight: 700; color: var(--accent-cyan); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 14px; }
+    .footer-links a:hover { color: #fff; }
+</style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-brand">
+        <svg viewBox="0 0 100 100" fill="none">
+            <polygon points="50,4 91,27 91,73 50,96 9,73 9,27" stroke="#38e1ff" stroke-width="3" stroke-dasharray="4 4" fill="rgba(56,225,255,0.06)"/>
+            <polyline points="24,64 40,50 52,58 74,32" stroke="#2f6bff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle cx="74" cy="32" r="6" fill="#2bd67b"/>
+        </svg>
+        <span>NexusTrade</span>
+    </div>
+    <div class="nav-links">
+        <a href="#features">Özellikler</a>
+        <a href="#pricing">Fiyatlandırma</a>
+        <a href="#">Dökümanlar</a>
+        <a href="/login" class="nav-cta">Giriş Yap</a>
+    </div>
+</nav>
+
+<header class="hero container">
+    <span class="badge">⚡ AI destekli piyasa asistanı</span>
+    <h1>Piyasayı senin için izler,<br>fırsatı <span class="accent">anında</span> haber verir.</h1>
+    <p>NexusTrade, kripto piyasalarını 7/24 tarar; yükseliş, düşüş ve önemli hareketleri yapay zeka destekli analizle tespit edip sana bildirim gönderir. Karar her zaman senin — biz sadece gözün kulağın oluruz.</p>
+    <div class="hero-btns">
+        <a href="/login" class="btn-primary">Ücretsiz Başla</a>
+        <a href="#features" class="btn-secondary">Nasıl Çalışır?</a>
+    </div>
+
+    <div class="hero-chart">
+        <svg viewBox="0 0 900 320" preserveAspectRatio="none">
+            <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2f6bff" stop-opacity="0.4"/>
+                    <stop offset="100%" stop-color="#2f6bff" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            <line x1="0" y1="160" x2="900" y2="160" stroke="rgba(255,255,255,0.12)" stroke-width="1" stroke-dasharray="6 8"/>
+            <g class="candle"><rect x="120" y="150" width="18" height="70" rx="2" fill="#e9eefb"/><line x1="129" y1="120" x2="129" y2="240" stroke="#e9eefb" stroke-width="2"/></g>
+            <g class="candle"><rect x="260" y="110" width="18" height="85" rx="2" fill="#e9eefb"/><line x1="269" y1="85" x2="269" y2="210" stroke="#e9eefb" stroke-width="2"/></g>
+            <g class="candle"><rect x="400" y="85" width="18" height="95" rx="2" fill="#e9eefb"/><line x1="409" y1="60" x2="409" y2="200" stroke="#e9eefb" stroke-width="2"/></g>
+            <g class="candle"><rect x="540" y="120" width="18" height="70" rx="2" fill="#e9eefb"/><line x1="549" y1="95" x2="549" y2="210" stroke="#e9eefb" stroke-width="2"/></g>
+            <g class="candle"><rect x="680" y="95" width="18" height="80" rx="2" fill="#e9eefb"/><line x1="689" y1="70" x2="689" y2="195" stroke="#e9eefb" stroke-width="2"/></g>
+            <path class="area-fill" d="M0,240 C100,240 130,180 200,180 C290,180 300,90 410,90 C520,90 520,210 620,210 C720,210 740,60 900,60 L900,320 L0,320 Z"/>
+            <path class="wave-path" d="M0,240 C100,240 130,180 200,180 C290,180 300,90 410,90 C520,90 520,210 620,210 C720,210 740,60 900,60"/>
+        </svg>
+        <div class="float-stat" style="top: 30px; right: 40px;">
+            <div class="p">BTC / USDT</div><div class="v">$67,420</div><div class="c">▲ 2.41%</div>
+        </div>
+        <div class="float-stat" style="bottom: 40px; left: 50px; animation-delay: 1.5s;">
+            <div class="p">Yeni bildirim</div><div class="v">Yükseliş sinyali 🟢</div>
+        </div>
+    </div>
+</header>
+
+<div class="logo-strip container">
+    <p>Önde gelen borsalardan canlı veriyle çalışır</p>
+    <div class="logos">
+        <span class="logo-item"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#c9d2e8" stroke-width="1.6"/><path d="M8 13l2.5 2.5L16 9" stroke="#c9d2e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>CoinFlow</span>
+        <span class="logo-item"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="4" stroke="#c9d2e8" stroke-width="1.6"/><path d="M9 12h6M12 9v6" stroke="#c9d2e8" stroke-width="1.6" stroke-linecap="round"/></svg>BlockVault</span>
+        <span class="logo-item"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="#c9d2e8" stroke-width="1.6" stroke-linejoin="round"/></svg>NovaChain</span>
+        <span class="logo-item"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16l5-6 4 3 7-8" stroke="#c9d2e8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>TradeHub</span>
+        <span class="logo-item"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#c9d2e8" stroke-width="1.6"/><path d="M12 7v10M9 9.5h4.5a1.5 1.5 0 010 3H9m0 0h5" stroke="#c9d2e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Ledgerly</span>
+    </div>
+</div>
+
+<section id="features" class="container">
+    <div class="section-head reveal">
+        <span class="eyebrow">Nasıl çalışır</span>
+        <h2>Bir alım-satım botu değil, akıllı bir gözcü</h2>
+        <p>NexusTrade senin adına işlem yapmaz. Piyasayı izler, anlamlı hareketleri yakalar ve kararı sana bırakarak zamanında haber verir.</p>
+    </div>
+
+    <div class="feature-row reveal">
+        <div class="feature-text">
+            <span class="eyebrow">Canlı Sinyaller</span>
+            <h3>Piyasayı 7/24 izler, fırsatı kaçırmaz</h3>
+            <p>Bot, takip ettiğin coinleri sürekli tarar; RSI, hareketli ortalamalar ve fiyat hareketleri gibi göstergelerle anlamlı yükseliş veya düşüşleri tespit eder. Bir şey olduğunda anında bildirim alırsın — uyumana, çalışmana ya da hayatına devam etmene rağmen piyasa gözünün önünde kalır.</p>
+            <a href="#">Daha fazla →</a>
+        </div>
+        <div class="feature-visual">
+            <div class="signal-demo">
+                <div class="signal-item"><span class="coin">BTC/USDT</span><span class="tag up">YÜKSELİŞ ▲</span></div>
+                <div class="signal-item"><span class="coin">ETH/USDT</span><span class="tag neutral">NÖTR</span></div>
+                <div class="signal-item"><span class="coin">SOL/USDT</span><span class="tag down">DÜŞÜŞ ▼</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="feature-row reverse reveal">
+        <div class="feature-text">
+            <span class="eyebrow">Kişisel Kurallar</span>
+            <h3>Hangi durumda haber alacağını sen belirle</h3>
+            <p>Kendi bildirim kurallarını oluştur: belirli bir coin sınırı aştığında, bir gösterge eşiğe geldiğinde ya da ani bir hareket olduğunda haber al. NexusTrade kuralları değerlendirir ve yalnızca senin için önemli olanları bildirir — gereksiz gürültü yok.</p>
+            <a href="#">Daha fazla →</a>
+        </div>
+        <div class="feature-visual">
+            <div class="code-demo">
+                <span class="c"># bildirim kuralı</span><br>
+                <span class="k">eğer</span> RSI &lt; <span class="s">30</span> <span class="k">ve</span> trend == <span class="s">"yükseliş"</span>:<br>
+                &nbsp;&nbsp;<span class="k">bildir</span>(<span class="s">"BTC/USDT: olası dip 🟢"</span>)<br>
+                <span class="k">eğer</span> RSI &gt; <span class="s">70</span>:<br>
+                &nbsp;&nbsp;<span class="k">bildir</span>(<span class="s">"BTC/USDT: aşırı alım ⚠️"</span>)
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="pricing" class="container">
+    <div class="section-head reveal">
+        <span class="eyebrow">Fiyatlandırma</span>
+        <h2>Sana uygun planı seç</h2>
+        <p>Ücretsiz başla, ihtiyacın büyüdükçe yükselt. Her planda kararlar her zaman senin elinde kalır.</p>
+    </div>
+    <div class="pricing-grid reveal">
+        <div class="price-card">
+            <div class="tier">Ücretsiz</div>
+            <div class="price">$0<span>/ay</span></div>
+            <ul>
+                <li>3 coin takibi</li>
+                <li>Temel sinyaller</li>
+                <li>Günlük 10 bildirim</li>
+                <li>Topluluk desteği</li>
+            </ul>
+            <a href="/login" class="btn-card ghost">Başla</a>
+        </div>
+        <div class="price-card featured">
+            <div class="tier">Pro</div>
+            <div class="price">$29<span>/ay</span></div>
+            <ul>
+                <li>25 coin takibi</li>
+                <li>Gelişmiş sinyaller</li>
+                <li>Sınırsız bildirim</li>
+                <li>Kişisel bildirim kuralları</li>
+                <li>Öncelikli destek</li>
+            </ul>
+            <a href="/login" class="btn-card solid">Pro'ya Geç</a>
+        </div>
+        <div class="price-card">
+            <div class="tier">Premium</div>
+            <div class="price">$79<span>/ay</span></div>
+            <ul>
+                <li>Sınırsız coin</li>
+                <li>Tüm Pro özellikleri</li>
+                <li>Özel gösterge ayarları</li>
+                <li>API erişimi</li>
+                <li>7/24 öncelikli destek</li>
+            </ul>
+            <a href="/login" class="btn-card ghost">Premium'a Geç</a>
+        </div>
+    </div>
+</section>
+
+<section class="container">
+    <div class="cta-box reveal">
+        <h2>Piyasayı gözden kaçırma</h2>
+        <p>Birkaç saniyede kaydol, takip etmek istediğin coinleri seç ve ilk bildirimini al.</p>
+        <a href="/login" class="btn-primary">Ücretsiz Başla</a>
+    </div>
+    <div class="disclaimer reveal">
+        <strong>Önemli:</strong> NexusTrade bir bilgilendirme ve bildirim aracıdır; alım-satım işlemi yapmaz ve yatırım tavsiyesi sunmaz. Sağlanan tüm sinyaller ve veriler yalnızca bilgilendirme amaçlıdır. Kripto varlıklar yüksek risk taşır; tüm yatırım kararları ve sonuçları tamamen kullanıcıya aittir.
+    </div>
+</section>
+
+<footer>
+    <div class="container footer-inner">
+        <div class="brand">NexusTrade</div>
+        <div class="footer-links">
+            <a href="#">Hakkında</a>
+            <a href="#">Gizlilik</a>
+            <a href="#">Şartlar</a>
+            <a href="#">İletişim</a>
+        </div>
+        <div style="color: var(--text-muted); font-size: 13px;">© 2026 NexusTrade</div>
+    </div>
+</footer>
+
+<script>
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

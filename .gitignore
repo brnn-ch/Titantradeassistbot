@@ -1,0 +1,32 @@
+# --- Secrets (NEVER commit) ---
+.env
+*.env
+!.env.example
+service-account.json
+*.p8
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# --- Local databases / data ---
+*.sqlite
+*.sqlite3
+*.db
+
+# --- Firebase / build artifacts ---
+.firebase/
+firebase-debug.log
+node_modules/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

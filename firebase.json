@@ -1,0 +1,48 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "hosting": [
+    {
+      "target": "nexustradebot",
+      "public": "public",
+      "cleanUrls": true,
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "/api/**",
+          "run": { "serviceId": "nexustrade-backend", "region": "europe-west1" }
+        },
+        {
+          "source": "/auth/**",
+          "run": { "serviceId": "nexustrade-backend", "region": "europe-west1" }
+        }
+      ]
+    },
+    {
+      "target": "titantradebot",
+      "public": "public",
+      "cleanUrls": true,
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "/api/**",
+          "run": { "serviceId": "nexustrade-backend", "region": "europe-west1" }
+        },
+        {
+          "source": "/auth/**",
+          "run": { "serviceId": "nexustrade-backend", "region": "europe-west1" }
+        }
+      ]
+    }
+  ]
+}

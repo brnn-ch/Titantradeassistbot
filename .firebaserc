@@ -1,0 +1,17 @@
+{
+  "projects": {
+    "default": "nexustradebot"
+  },
+  "targets": {
+    "nexustradebot": {
+      "hosting": {
+        "nexustradebot": [
+          "nexustradebot"
+        ],
+        "titantradebot": [
+          "titantradebot"
+        ]
+      }
+    }
+  }
+}
